@@ -79,7 +79,8 @@ export function deserialize(text, { depth = 0 } = {}) {
   if (depth > 8) throw new Error(tr('Subsystem nesting exceeds eight levels.'));
   let raw;
   try {
-    raw = JSON.parse(text);
+    // Some editors save a file with a byte order mark, which JSON does not allow.
+    raw = JSON.parse(typeof text === 'string' ? text.replace(/^\uFEFF/, '') : text);
   } catch {
     throw new Error(tr('Not a valid Schematica file: could not parse JSON.'));
   }
@@ -388,6 +389,12 @@ export function deserialize(text, { depth = 0 } = {}) {
     else warnings.push(tr('Ignored an unknown board mode.'));
   }
   if (raw.powerTags === true) doc.powerTags = true;
+  // Parts a KiCad import was told to leave out (kicad-import.js).
+  if (Array.isArray(raw.kicadLeftOut)) {
+    const leftOut = new Map();
+    for (const item of raw.kicadLeftOut.slice(0, 5000)) if (item && typeof item.ref === 'string' && item.ref) leftOut.set(str(item.ref), str(item.value));
+    if (leftOut.size) doc.kicadLeftOut = [...leftOut].map(([ref, value]) => ({ ref, value }));
+  }
   if (raw.blueprint != null) {
     try { doc.blueprint = validateBlueprint(raw.blueprint); }
     catch { warnings.push(tr('Dropped an invalid Blueprint.')); }

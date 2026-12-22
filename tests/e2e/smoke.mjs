@@ -402,13 +402,13 @@ try {
   } else if (process.env.ADOPTION_E2E_ONLY) {
     await runAdoptionChecks({ js, key, check, sleep });
   } else if (process.env.EXPLORE_E2E_ONLY) {
-    await runExploreChecks({ js, key, check, sleep });
+    await runExploreChecks({ js, key, check, sleep, waitFor });
   } else if (process.env.DOCUMENT_E2E_ONLY) {
     await seedFake();
     await js(`document.getElementById('btn-assistant').click(); true`);
     await runDocumentChecks({ ROOT, origin, send, js, sleep, check, fakeSeen, seedFake, waitFor, screenshot: capturePng });
   } else {
-  await runExploreChecks({ js, key, check, sleep });
+  await runExploreChecks({ js, key, check, sleep, waitFor });
   // Ports hidden at rest, revealed by CSS on hover without a DOM rebuild.
   const rest = await js(`(() => { const p = document.querySelectorAll('#canvas .ports'); return { count: p.length, opacity: getComputedStyle(p[0]).opacity }; })()`);
   check('ports exist for every card and are hidden at rest', rest.count === 8 && rest.opacity === '0', JSON.stringify(rest));
@@ -923,7 +923,7 @@ try {
   await js(`(() => { document.getElementById('ai-key').value = 'sk-test-123'; document.getElementById('ai-remember').checked = false; document.getElementById('ai-save').click(); return true; })()`);
   await sleep(100);
   const saved = await js(`(() => ({ stored: localStorage.getItem('schematica.ai.key.anthropic'), settings: JSON.parse(localStorage.getItem('schematica.ai.settings') || '{}'), meta: document.getElementById('ai-meta').textContent, settingsShown: getComputedStyle(document.getElementById('ai-settings')).display !== 'none' }))()`);
-  check('a key saved without "remember" stays out of storage and the panel shows the model', saved.stored === null && saved.settings.remember === false && /claude-opus-5-5/.test(saved.meta) && !saved.settingsShown, JSON.stringify(saved));
+  check('a key saved without "remember" stays out of storage and the panel shows the model', saved.stored === null && saved.settings.remember === false && /claude-opus-5-6/.test(saved.meta) && !saved.settingsShown, JSON.stringify(saved));
   // The header's connection dot reflects the probe state, and an empty thread
   // shows the quick actions as cards with a description each.
   const fresh = await js(`(() => ({ state: document.getElementById('ai-meta').dataset.state, mode: document.getElementById('ai-actions').classList.contains('cards'), acts: [...document.querySelectorAll('#ai-actions [data-act]')].map((b) => b.dataset.act), descs: document.querySelectorAll('#ai-actions [data-act] small').length }))()`);
@@ -971,7 +971,7 @@ try {
   check('picking Z.AI fills the GLM endpoint and glm-5.3', zai.base === 'https://api.z.ai/api/paas/v4' && zai.model === 'glm-5.3' && zai.keyOff === false, JSON.stringify(zai));
   await pick('anthropic');
   const backOnClaude = await js(`(() => ({ listHidden: document.getElementById('ai-models-btn').hidden, options: [...document.querySelectorAll('#ai-models option')].map((o) => o.value) }))()`);
-  check('back on Anthropic the List models button hides and the Claude ids are suggested', backOnClaude.listHidden === true && backOnClaude.options.includes('claude-opus-5-5'), JSON.stringify(backOnClaude));
+  check('back on Anthropic the List models button hides and the Claude ids are suggested', backOnClaude.listHidden === true && backOnClaude.options.includes('claude-opus-5-6'), JSON.stringify(backOnClaude));
   // Connection probes belong to the exact draft, including effort and key.
   await js(`(() => {
     window.__savedFetch = window.fetch;
