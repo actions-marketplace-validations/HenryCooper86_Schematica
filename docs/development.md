@@ -74,7 +74,7 @@ WELCOME_E2E_ONLY=1 npm run e2e
 
 The dispatch lives in `tests/e2e/smoke.mjs` (the `if` chain over `process.env`
 after the shared tools are set up); the full set of suite variables is
-`ADOPTION`, `DOCUMENT`, `ENGINEERING`, `ENHANCEMENTS`, `EXPLORE`, `FOCUS`,
+`ADOPTION`, `DOCUMENT`, `DRAWING`, `ENGINEERING`, `ENHANCEMENTS`, `EXPLORE`, `FOCUS`,
 `GUIDE`, `GUIDED_REVIEW`, `HISTORY`, `IMPORT`, `KICAD_IMPORT`, `KICAD_UPDATE`, `KNOWN_VALUES`, `LAYOUT`,
 `MEDIA`, `PANELS`, `PHONE`, `POLISH`, `PRESENTATION`, `PROJECTS`, `RELIABILITY`,
 `REPORT`, `SKILLS`, `STUDY`, `TEAM_REVIEW`, `WEB`, `WELCOME` and `WORKFLOW`, each with the
@@ -189,3 +189,9 @@ Use the [Lightsail runbook](lightsail-deployment.md) for release gates and rollb
 the [backend guide](backend.md) for server settings and the
 [team-review operator guide](team-reviews.md) for private persistent storage.
 Design specs and implementation plans from earlier work are kept, as history, under [superpowers](superpowers/README.md).
+
+To see whether a browser can load the deployed editor, run
+`node scripts/check-live.mjs https://your-host/index.html`. It opens the page in
+Chrome eight times with an empty cache and lists the files that did not arrive. The
+**Live site check** workflow does the same from GitHub's network when you start it by
+hand, which tells a fault on the server from one on your own network.
